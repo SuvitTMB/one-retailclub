@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>รีโมตควบคุมการสุ่มรางวัล — ONE Retail Club 2026</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
+
+    <!-- Google Fonts Kanit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/remote-reward.css?v=20261226b">
+</head>
+
+<body class="remote-body">
+    <!-- Top Remote Header -->
+    <header class="remote-header">
+        <div class="remote-header-top">
+            <div class="remote-app-title">
+                <span class="remote-title-icon">📱</span>
+                <div>
+                    <h1 class="remote-title-text">รีโมตควบคุมการสุ่มรางวัล</h1>
+                    <div class="remote-subtitle">ONE Retail Club Event of The Year 2026</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="remote-status-bar">
+            <div class="remote-connection-tag" id="connectionStatusTag">
+                <span class="conn-dot"></span>
+                <span id="connStatusText">เชื่อมต่อกับเวทีสุ่มรางวัลแล้ว</span>
+            </div>
+            <div class="remote-eligible-pill" id="remoteEligiblePill">
+                ผู้มีสิทธิ์: <strong id="remoteEligibleCount">--</strong> คน
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Remote Controller Container -->
+    <main class="remote-main">
+        <!-- Hidden fallback select for backward compatibility -->
+        <select id="remotePrizeSelect" style="display: none;"></select>
+
+        <!-- 1. Prize Picker Grid (รายการของรางวัล) -->
+        <section class="remote-card executive-picker-section">
+            <div class="section-label">
+                <span>🎁 รายการของรางวัล (แตะเพื่อเลือกสุ่ม)</span>
+                <span class="exec-count-tag" id="execCountTag">0 รายการ</span>
+            </div>
+            <div class="executive-grid-picker" id="executiveGridPicker">
+                <!-- Populated dynamically with visible prizes -->
+            </div>
+        </section>
+
+        <!-- 1.5. 5-Digit Manual Stop Wheel Section (Shown when drawMode === 'manual_digit' - Image 2) -->
+        <section class="remote-card manual-reels-section" id="remoteManualReelsSection" style="display: none;">
+            <div class="section-label">
+                <span>🎰 วงล้อตัวเลข 5 หลัก (กดหยุดทีละหลัก)</span>
+                <span class="manual-status-pill" id="remoteManualStatusPill">พร้อมสุ่ม</span>
+            </div>
+            <div class="remote-reels-grid" id="remoteReelsGrid">
+                <div class="remote-reel-col">
+                    <div class="remote-reel-label">หลักที่ 1</div>
+                    <div class="remote-reel-drum" id="remoteDrum0">
+                        <div class="remote-reel-line"></div>
+                        <span class="remote-reel-val" id="remoteDigit0">0</span>
+                    </div>
+                    <button type="button" class="btn-remote-stop-digit" id="btnRemoteStopDigit0" data-digit-index="0" disabled>หยุด</button>
+                </div>
+                <div class="remote-reel-col">
+                    <div class="remote-reel-label">หลักที่ 2</div>
+                    <div class="remote-reel-drum" id="remoteDrum1">
+                        <div class="remote-reel-line"></div>
+                        <span class="remote-reel-val" id="remoteDigit1">0</span>
+                    </div>
+                    <button type="button" class="btn-remote-stop-digit" id="btnRemoteStopDigit1" data-digit-index="1" disabled>หยุด</button>
+                </div>
+                <div class="remote-reel-col">
+                    <div class="remote-reel-label">หลักที่ 3</div>
+                    <div class="remote-reel-drum" id="remoteDrum2">
+                        <div class="remote-reel-line"></div>
+                        <span class="remote-reel-val" id="remoteDigit2">0</span>
+                    </div>
+                    <button type="button" class="btn-remote-stop-digit" id="btnRemoteStopDigit2" data-digit-index="2" disabled>หยุด</button>
+                </div>
+                <div class="remote-reel-col">
+                    <div class="remote-reel-label">หลักที่ 4</div>
+                    <div class="remote-reel-drum" id="remoteDrum3">
+                        <div class="remote-reel-line"></div>
+                        <span class="remote-reel-val" id="remoteDigit3">0</span>
+                    </div>
+                    <button type="button" class="btn-remote-stop-digit" id="btnRemoteStopDigit3" data-digit-index="3" disabled>หยุด</button>
+                </div>
+                <div class="remote-reel-col">
+                    <div class="remote-reel-label">หลักที่ 5</div>
+                    <div class="remote-reel-drum" id="remoteDrum4">
+                        <div class="remote-reel-line"></div>
+                        <span class="remote-reel-val" id="remoteDigit4">0</span>
+                    </div>
+                    <button type="button" class="btn-remote-stop-digit" id="btnRemoteStopDigit4" data-digit-index="4" disabled>หยุด</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Giant Spin Action Controls -->
+        <section class="remote-card controls-section">
+            <!-- Big Main Spin Button -->
+            <button type="button" class="btn-giant-spin" id="btnRemoteSpin">
+                <span class="giant-btn-icon" id="giantBtnIcon">🎲</span>
+                <span class="giant-btn-label" id="giantBtnLabel">เริ่มสุ่มรางวัล</span>
+                <span class="giant-btn-sub" id="giantBtnSub">START SPIN</span>
+            </button>
+
+            <!-- Secondary Action: Cancel Winner (Replaced Reroll Button) -->
+            <div class="secondary-btn-grid" style="grid-template-columns: 1fr;">
+                <button type="button" class="btn-cancel-winner-action" id="btnCancelWinner" disabled>
+                    <span class="btn-sec-icon">❌</span>
+                    <span>ยกเลิกผู้ได้รับรางวัลท่านนี้ (คืนสิทธิ์)</span>
+                </button>
+            </div>
+
+            <!-- Tool toggles -->
+            <div class="remote-tools-row">
+                <button type="button" class="btn-tool-toggle" id="btnRemoteToggleSound">
+                    <span id="remoteSoundIcon">🔊</span>
+                    <span>เสียง Stage</span>
+                </button>
+                <a href="reward.html" target="_blank" class="btn-tool-toggle link-to-stage">
+                    <span>🖥️ เปิดหน้าจอเวที</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- 3. Winner Feedback -->
+        <section class="remote-card winner-feedback-section">
+            <div class="section-label">
+                <span>🏆 ผู้โชคดี (ตามรางวัลที่เลือก)</span>
+                <span class="live-pill-sm">Live</span>
+            </div>
+
+            <div class="winner-feedback-box" id="winnerFeedbackBox">
+                <div class="winner-target-sponsor" id="remoteWinnerSponsorLabel">🎁 รางวัล: <strong>-</strong></div>
+                <div class="winner-id-display" id="remoteWinnerId">-----</div>
+                <div class="winner-name-display" id="remoteWinnerName">ยังไม่มีการสุ่มผู้โชคดี</div>
+                <div class="winner-dept-display" id="remoteWinnerDept">สังกัด: -</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Cancel Winner Confirmation Lightbox Modal -->
+    <div class="modal-overlay" id="cancelWinnerModal" style="display: none;">
+        <div class="remote-modal-card">
+            <div class="remote-modal-header">
+                <div class="modal-warning-badge">⚠️</div>
+                <h3 class="remote-modal-title">ยืนยันยกเลิกผู้ได้รับรางวัล</h3>
+                <button type="button" class="btn-modal-close" id="btnCloseCancelModal">✕</button>
+            </div>
+            <div class="remote-modal-body">
+                <div class="modal-cancel-target-box">
+                    <div class="cancel-target-sponsor" id="modalCancelSponsor">รางวัล: -</div>
+                    <div class="cancel-target-emp" id="modalCancelEmpInfo">-</div>
+                    <div class="cancel-target-dept" id="modalCancelEmpDept">สังกัด: -</div>
+                </div>
+                <p class="modal-cancel-note">
+                    ระบบจะทำการ<strong>ยกเลิกผลการสุ่ม</strong> และ<strong>ตัดสิทธิ์พนักงานท่านนี้</strong>ไม่ให้ถูกสุ่มซ้ำอีกในรอบต่อไป จากนั้นจะเปิดสิทธิ์ให้รางวัลนี้สามารถเริ่มสุ่มใหม่ได้ทันที
+                </p>
+                <div class="modal-actions-row">
+                    <button type="button" class="btn-modal-cancel" id="btnDismissCancelModal">
+                        ยกเลิก (ไม่ลบ)
+                    </button>
+                    <button type="button" class="btn-modal-confirm-delete" id="btnConfirmCancelWinner">
+                        🗑️ ยืนยันยกเลิกรางวัล
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/audio.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <script src="js/firebase-storage.js"></script>
+    <script src="js/firebase-sync.js?v=20261226e"></script>
+    <script src="js/state.js?v=20261226e"></script>
+    <script src="js/remote-reward.js?v=20261226e"></script>
+</body>
+
+</html>

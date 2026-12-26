@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONE Retail Club 2026 - ระบบสุ่มของขวัญ</title>
+
+    <!-- Google Fonts Kanit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/reward.css">
+    <link rel="stylesheet" href="css/random.css">
+</head>
+
+<body class="reward-body random-body">
+    <!-- Background overlay & festive glow -->
+    <div class="reward-backdrop-glow"></div>
+
+    <!-- Fireworks & Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ========================================================
+         TOP NAVIGATION BAR (Same structure as reward.html)
+         ======================================================== -->
+    <header class="reward-header">
+        <div class="header-left">
+            <a href="admin.html" class="nav-btn-back" id="backBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="nav-icon">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+                <span>หน้า Admin</span>
+            </a>
+        </div>
+
+        <div class="header-center">
+            <div class="stage-title-pill">
+                <span>ระบบสุ่มของขวัญผู้โชคดี</span>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <button type="button" class="btn-top-tool btn-top-reroll" id="btnTopReroll"
+                title="สุ่มใหม่ (ลบรายชื่อของขวัญรายการนี้และสุ่มใหม่)" style="display: none;">
+                <span>🔄</span>
+                <span>สุ่มใหม่</span>
+            </button>
+            <div class="badge-eligible-tag" id="eligibleCountTag">
+                ผู้มีสิทธิ์: 0 คน
+            </div>
+            <button type="button" class="btn-top-tool btn-icon-only" id="soundToggleBtn" title="เปิด/ปิดเสียง">
+                <span id="soundIcon">🔊</span>
+            </button>
+            <button type="button" class="btn-top-tool btn-icon-only" id="fullscreenToggleBtn" title="ขยายเต็มจอ">
+                <span id="fsIcon">⛶</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================================
+         MAIN STAGE ARENA - Top Centered Logo & Gift Title + Full-Width 3-Tier Draw
+         ======================================================== -->
+    <main class="reward-stage-main random-stage-main">
+        <div class="random-stage-wrapper">
+            <!-- Top Hero Row: Left 2 Gift Cards | Center Logo + Title | Right 2 Gift Cards -->
+            <div class="random-hero-row">
+                <div class="random-hero-gifts random-hero-gifts-left" id="giftCardsLeft">
+                    <!-- First 2 Gift Cards -->
+                </div>
+
+                <div class="random-hero-header">
+                    <img src="./images/logo@.png" alt="ONE Retail Club 2026" class="random-stage-logo-img">
+                    <h2 class="random-gift-title" id="giftStageTitle">กำลังโหลดรายการของขวัญ...</h2>
+                </div>
+
+                <div class="random-hero-gifts random-hero-gifts-right" id="giftCardsRight">
+                    <!-- Next 2 Gift Cards -->
+                </div>
+            </div>
+
+            <!-- Frameless 3-Column Tier Lucky Draw Area (33% each) -->
+            <div class="random-draw-area">
+                <!-- 3 Columns: Grand Ambassador | Ambassador | Diamond -->
+                <div class="random-tier-grid" id="randomTierGrid">
+                    <!-- Column 1: Grand Ambassador -->
+                    <div class="random-tier-col tier-col-ga" data-tier="Grand Ambassador">
+                        <div class="tier-col-header">
+                            <div class="tier-col-title-row">
+                                <span class="tier-col-icon">👑</span>
+                                <span class="tier-col-name">Grand Ambassador</span>
+                            </div>
+                            <div class="tier-col-meta-row">
+                                <span class="tier-quota-pill tier-ga" id="tierQuotaGA">0 / 0 ชิ้น</span>
+                                <span class="tier-pool-pill" id="tierPoolGA">ผู้มีสิทธิ์: 0 คน</span>
+                            </div>
+                        </div>
+                        <div class="tier-winners-list" id="listGrandAmbassador">
+                            <!-- Dynamic winner slots -->
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Ambassador -->
+                    <div class="random-tier-col tier-col-amb" data-tier="Ambassador">
+                        <div class="tier-col-header">
+                            <div class="tier-col-title-row">
+                                <span class="tier-col-icon">⭐</span>
+                                <span class="tier-col-name">Ambassador</span>
+                            </div>
+                            <div class="tier-col-meta-row">
+                                <span class="tier-quota-pill tier-amb" id="tierQuotaAmb">0 / 0 ชิ้น</span>
+                                <span class="tier-pool-pill" id="tierPoolAmb">ผู้มีสิทธิ์: 0 คน</span>
+                            </div>
+                        </div>
+                        <div class="tier-winners-list" id="listAmbassador">
+                            <!-- Dynamic winner slots -->
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Diamond -->
+                    <div class="random-tier-col tier-col-dia" data-tier="Diamond">
+                        <div class="tier-col-header">
+                            <div class="tier-col-title-row">
+                                <span class="tier-col-icon">💎</span>
+                                <span class="tier-col-name">Diamond</span>
+                            </div>
+                            <div class="tier-col-meta-row">
+                                <span class="tier-quota-pill tier-dia" id="tierQuotaDia">0 / 0 ชิ้น</span>
+                                <span class="tier-pool-pill" id="tierPoolDia">ผู้มีสิทธิ์: 0 คน</span>
+                            </div>
+                        </div>
+                        <div class="tier-winners-list" id="listDiamond">
+                            <!-- Dynamic winner slots -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group-2 Dynamic Boxes (10 winners per box for selected tier) -->
+                <div class="random-tier-grid random-group2-grid" id="randomGroup2Grid" style="display: none;">
+                    <!-- Dynamically populated chunks of 10 -->
+                </div>
+
+                <!-- Bottom Spin Action Bar (with Group-2 Tier Buttons when Group = Group-2) -->
+                <div class="card-action-bar random-action-bar" id="cardActionBar">
+                    <div class="group2-tier-btn-bar" id="group2TierBtnBar" style="display: none;">
+                        <button type="button" class="btn-g2-tier tier-ga active" id="btnSelectTierGA" data-tier="Grand Ambassador">
+                            <span>👑 Grand Ambassador</span>
+                            <span class="g2-btn-count" id="g2CountGA">0/0</span>
+                        </button>
+                        <button type="button" class="btn-g2-tier tier-amb" id="btnSelectTierAmb" data-tier="Ambassador">
+                            <span>⭐ Ambassador</span>
+                            <span class="g2-btn-count" id="g2CountAmb">0/0</span>
+                        </button>
+                        <button type="button" class="btn-g2-tier tier-dia" id="btnSelectTierDia" data-tier="Diamond">
+                            <span>💎 Diamond</span>
+                            <span class="g2-btn-count" id="g2CountDia">0/0</span>
+                        </button>
+                    </div>
+                    <button type="button" class="btn-spin-action" id="spinActionBtn">
+                        <span class="spin-btn-icon" id="spinBtnIcon">🎲</span>
+                        <span class="spin-btn-text" id="spinBtnText">เริ่มสุ่มรางวัล (START SPIN)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Gift Detail Preview Lightbox Modal (60% width) -->
+    <div class="modal-overlay" id="giftDetailModal" style="display: none;">
+        <div class="modal-dialog gift-detail-modal-card">
+            <div class="modal-header-bar">
+                <div class="modal-title-wrap">
+                    <span class="modal-warn-badge">🎁</span>
+                    <h3 class="modal-title-text" id="giftDetailTitle">รายละเอียดของขวัญสุ่ม</h3>
+                </div>
+                <button type="button" class="btn-modal-close" id="closeGiftDetailModalBtn" title="ปิดหน้าต่าง">✕</button>
+            </div>
+            <div class="modal-body-content gift-detail-body">
+                <div class="gift-detail-hero">
+                    <div class="gift-detail-photo-wrap">
+                        <img src="" alt="Gift Preview" id="giftDetailImg" class="gift-detail-img" style="display: none;">
+                        <div class="gift-detail-fallback" id="giftDetailFallback">🎀</div>
+                    </div>
+                    <div class="gift-detail-summary">
+                        <div class="gift-detail-name" id="giftDetailName">--</div>
+                        <div class="gift-detail-total-badge" id="giftDetailTotalBadge">🎁 จำนวนรางวัลที่จะลุ้น: 0 รางวัล</div>
+                    </div>
+                </div>
+
+                <div class="gift-detail-table-wrap">
+                    <table class="gift-detail-tier-table">
+                        <thead>
+                            <tr>
+                                <th class="gdt-col-label">รายการ</th>
+                                <th class="gdt-col-ga">👑 Grand Ambassador</th>
+                                <th class="gdt-col-amb">⭐ Ambassador</th>
+                                <th class="gdt-col-dia">💎 Diamond</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="gdt-row-label">จำนวนรางวัลที่จะจับ</td>
+                                <td class="gdt-cell-val"><span class="gdt-pill gdt-pill-ga" id="gdQuotaGA">0 รางวัล</span></td>
+                                <td class="gdt-cell-val"><span class="gdt-pill gdt-pill-amb" id="gdQuotaAmb">0 รางวัล</span></td>
+                                <td class="gdt-cell-val"><span class="gdt-pill gdt-pill-dia" id="gdQuotaDia">0 รางวัล</span></td>
+                            </tr>
+                            <tr>
+                                <td class="gdt-row-label">ผู้มีสิทธิ์ลุ้นรางวัล</td>
+                                <td class="gdt-cell-val"><span class="gdt-eligible-val" id="gdEligibleGA">0 ท่าน</span></td>
+                                <td class="gdt-cell-val"><span class="gdt-eligible-val" id="gdEligibleAmb">0 ท่าน</span></td>
+                                <td class="gdt-cell-val"><span class="gdt-eligible-val" id="gdEligibleDia">0 ท่าน</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="gift-detail-progress-track">
+                <div class="gift-detail-progress-fill" id="giftDetailProgressBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reroll Confirmation Lightbox Modal -->
+    <div class="modal-overlay" id="rerollModal" style="display: none;">
+        <div class="modal-dialog reroll-modal-card">
+            <div class="modal-header-bar">
+                <div class="modal-title-wrap">
+                    <span class="modal-warn-badge">⚠️</span>
+                    <h3 class="modal-title-text">ยืนยันการล้างผลและสุ่มใหม่</h3>
+                </div>
+                <button type="button" class="btn-modal-close" id="closeRerollModalBtn" title="ปิดหน้าต่าง">✕</button>
+            </div>
+            <div class="modal-body-content">
+                <div class="reroll-winner-preview-box">
+                    <div class="reroll-preview-label">รายการของขวัญสุ่มที่จะทำการสุ่มใหม่:</div>
+                    <div class="reroll-preview-user">
+                        <span class="reroll-user-icon">🎀</span>
+                        <span class="reroll-user-name" id="rerollModalGiftName">--</span>
+                    </div>
+                    <div class="reroll-preview-prize" id="rerollModalGiftCount">ผู้ได้รับรางวัลปัจจุบัน: 0 ท่าน</div>
+                </div>
+
+                <div class="reroll-notice-callout">
+                    <div class="callout-icon">ℹ️</div>
+                    <div class="callout-text">
+                        ระบบจะ<strong>ลบรายชื่อผู้ได้รับของขวัญรายการนี้ทั้งหมด</strong>เพื่อคืนสิทธิ์กลับเข้ากลุ่ม
+                        และ<strong>เริ่มสุ่มเลือกผู้โชคดีใหม่ตามโควต้าทันที</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions-footer">
+                <button type="button" class="btn-cancel-modal" id="btnCancelRerollModal">
+                    ยกเลิก
+                </button>
+                <button type="button" class="btn-confirm-reroll-modal" id="btnConfirmRerollModal">
+                    <span>🔄 ยืนยันและเริ่มสุ่มใหม่</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Alert Lightbox Modal -->
+    <div class="modal-overlay" id="alertModal" style="display: none;">
+        <div class="modal-dialog alert-modal-card">
+            <div class="modal-header-bar">
+                <div class="modal-title-wrap">
+                    <span class="modal-warn-badge" id="alertModalIcon">⚠️</span>
+                    <h3 class="modal-title-text" id="alertModalTitle">แจ้งเตือนระบบ</h3>
+                </div>
+                <button type="button" class="btn-modal-close" id="closeAlertModalBtn" title="ปิดหน้าต่าง">✕</button>
+            </div>
+            <div class="modal-body-content">
+                <div class="alert-modal-message-box">
+                    <div class="alert-modal-icon-large" id="alertModalIconLarge">⚠️</div>
+                    <div class="alert-modal-text" id="alertModalMessage"></div>
+                </div>
+            </div>
+            <div class="modal-actions-footer alert-actions-footer">
+                <button type="button" class="btn-confirm-alert-modal" id="btnConfirmAlertModal">
+                    <span>ตกลง</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/confetti.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <script src="js/firebase-storage.js"></script>
+    <script src="js/firebase-sync.js?v=20261226e"></script>
+    <script src="js/state.js?v=20261226e"></script>
+    <script src="js/random.js?v=20261226e"></script>
+</body>
+
+</html>

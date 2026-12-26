@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRSDG AI Showcase & New Year Celebration</title>
+    <!-- Google Fonts Kanit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <!-- Immediate Theme Initialization (Default: Dark Mode) -->
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('crsdg_theme') || 'dark';
+                if (savedTheme === 'light') {
+                    document.documentElement.classList.add('light-mode');
+                }
+            } catch (e) { }
+        })();
+    </script>
+</head>
+
+<body class="admin-body">
+    <!-- ========================================================
+         ADMIN HEADER (Full-width 100% Fluid Bar)
+         ======================================================== -->
+    <header class="admin-header">
+        <div class="admin-logo-area">
+            <div class="admin-logo-badge">🎉</div>
+            <div class="admin-title-box">
+                <h1 class="admin-title">ONE Retail Club 2026</h1>
+                <p class="admin-subtitle">ระบบจัดการกิจกรรม</p>
+            </div>
+        </div>
+
+        <div class="admin-header-actions">
+            <!-- ปุ่ม icon ขยายจอ / ย่อจอ (Fullscreen) -->
+            <button type="button" class="btn-fullscreen-toggle" id="fullscreenToggleBtn" title="ขยายเต็มจอ / ย่อจอ (F)"
+                aria-label="Toggle Fullscreen">
+                <svg class="admin-btn-icon" id="fsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <path
+                        d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                </svg>
+                <span id="fsLabelText">ขยายจอ</span>
+            </button>
+            <!-- ปุ่ม icon โหมดสว่าง / โหมดมืด (Default: โหมดมืด) -->
+            <button type="button" class="btn-theme-toggle" id="themeToggleBtn" title="สลับโหมดสว่าง / โหมดมืด"
+                aria-label="Toggle theme">
+                <span class="theme-icon-container">
+                    <span class="theme-icon theme-icon-dark" id="themeIconDark">🌙</span>
+                    <span class="theme-icon theme-icon-light" id="themeIconLight" style="display: none;">☀️</span>
+                </span>
+                <span class="theme-text" id="themeLabelText">โหมดมืด</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================================
+         MAIN CONTAINER (100% Full-Width Screen)
+         ======================================================== -->
+    <main class="admin-container">
+        <!-- Overview Stat Cards (Compact High-Density Metrics) -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon icon-users">👥</div>
+                <div class="stat-content">
+                    <div class="stat-val" id="statParticipants">0</div>
+                    <div class="stat-label">สมาชิกทั้งหมด</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-prizes">🎁</div>
+                <div class="stat-content">
+                    <div class="stat-val" id="statPrizes">0</div>
+                    <div class="stat-label">จำนวนรางวัลทั้งหมด</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-winners">🏆</div>
+                <div class="stat-content">
+                    <div class="stat-val" id="statWinners">0</div>
+                    <div class="stat-label">แจกรางวัลแล้ว</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-remaining">✨</div>
+                <div class="stat-content">
+                    <div class="stat-val" id="statRemaining">0</div>
+                    <div class="stat-label">ผู้มีสิทธิ์ลุ้นที่เหลือ</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs Bar -->
+        <div class="admin-tabs">
+            <button type="button" class="admin-tab-btn active" data-tab="tab-participants">
+                👥 พนักงาน
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="tab-registration">
+                📝 ลงทะเบียน
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="tab-box" id="tabBtnBox">
+                📦 กล่องของขวัญ <span class="tab-count-badge prize-badge" id="badgeBoxCount">0</span>
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="tab-gifts" id="tabBtnGifts">
+                🎀 ของขวัญสุ่ม <span class="tab-count-badge prize-badge" id="badgeGiftsCount">0</span>
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="tab-gift-winners" id="tabBtnGiftWinners">
+                🎉 รางวัลสุ่ม <span class="tab-count-badge winner-badge" id="badgeGiftWinnersCount">0</span>
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="tab-prizes" id="tabBtnPrizes">
+                🎁 ของรางวัล <span class="tab-count-badge prize-badge" id="badgePrizesCount">19</span>
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="tab-winners" id="tabBtnWinners">
+                🏆 ผู้รับรางวัล <span class="tab-count-badge winner-badge" id="badgeWinnersCount">0</span>
+            </button>
+        </div>
+
+        <!-- ========================================================
+             TAB 1: พนักงาน (Participants / Employee List - oneretail_member)
+             ======================================================== -->
+        <section class="admin-tab-pane active" id="tab-participants">
+            <!-- Single Add Employee Box (Toggleable) -->
+            <div class="single-add-box" id="singleAddBox" style="display: none;">
+                <div class="single-add-header">
+                    <h3 class="single-add-title">➕ เพิ่มพนักงานรายบุคคลลงตาราง oneretail_member</h3>
+                    <button type="button" class="btn-sm-text" id="btnCloseSingleAdd">✕ ปิดฟอร์ม</button>
+                </div>
+                <form id="addParticipantForm" class="single-add-form"
+                    style="display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap;">
+                    <div class="avatar-upload-col"
+                        style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                        <input type="file" id="partPhotoInput" accept="image/*" style="display: none;">
+                        <div class="avatar-preview-box" id="avatarPreviewBox"
+                            style="width: 72px; height: 72px; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; background: rgba(255,255,255,0.05);"
+                            title="คลิกเพื่อเลือกรูป">
+                            <span id="avatarPlaceholder" style="font-size: 1.8rem;">👤</span>
+                            <img id="avatarPreviewImg" src="" alt="avatar"
+                                style="display: none; width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        <div style="display: flex; gap: 6px;">
+                            <button type="button" class="btn-secondary btn-xs" id="btnChoosePhoto"
+                                style="font-size: 0.75rem; padding: 3px 8px;">เลือกรูป</button>
+                            <button type="button" class="btn-danger btn-xs" id="btnRemovePhoto"
+                                style="display: none; font-size: 0.75rem; padding: 3px 8px;">ลบ</button>
+                        </div>
+                    </div>
+                    <div class="fields-col"
+                        style="flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;">
+                        <div class="form-group">
+                            <label for="partId"
+                                style="font-size: 0.8rem; color: #cbd5e1; display: block; margin-bottom: 4px;">รหัสพนักงาน
+                                <span style="color: #ef4444;">*</span></label>
+                            <input type="text" id="partId" class="form-input" placeholder="เช่น 1001" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="partName"
+                                style="font-size: 0.8rem; color: #cbd5e1; display: block; margin-bottom: 4px;">ชื่อ-นามสกุล
+                                <span style="color: #ef4444;">*</span></label>
+                            <input type="text" id="partName" class="form-input" placeholder="เช่น สมชาย ใจดี" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="partDept"
+                                style="font-size: 0.8rem; color: #cbd5e1; display: block; margin-bottom: 4px;">กลุ่ม
+                                (Group)</label>
+                            <input type="text" id="partDept" class="form-input"
+                                placeholder="เช่น Team A หรือ Management">
+                        </div>
+                        <div class="form-group">
+                            <label for="partMember"
+                                style="font-size: 0.8rem; color: #cbd5e1; display: block; margin-bottom: 4px;">สถานะ Member</label>
+                            <select id="partMember" class="form-select form-input">
+                                <option value="Member">Member</option>
+                                <option value="Guest">Guest</option>
+                                <option value="">(ค่าว่าง)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group form-actions-cell"
+                        style="display: flex; align-items: flex-end; padding-top: 22px;">
+                        <button type="submit" class="btn-primary btn-save-participant" style="height: 38px;">
+                            💾 บันทึกลงตาราง oneretail_member
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Top Action Bar -->
+            <div class="table-top-action-bar" style="margin-bottom: 16px;">
+                <div class="table-title-group">
+                    <h2 class="admin-card-title">
+                        ข้อมูลรายชื่อผู้ร่วมงาน <code class="table-name-badge">oneretail_member</code>
+                        (<span id="tableCountBadge">0</span> ท่าน)
+                    </h2>
+                </div>
+                <div class="table-primary-actions">
+                    <!-- ปุ่ม Upload Excel -> แสดง Lightbox Modal -->
+                    <button type="button" class="btn-primary btn-upload-excel" id="btnOpenExcelModal"
+                        title="อัปโหลดข้อมูลพนักงานจากไฟล์ Excel">
+                        <svg class="btn-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <span>อัปโหลด Excel</span>
+                    </button>
+
+                    <!-- ปุ่มเพิ่มพนักงานทีละคน -->
+                    <button type="button" class="btn-secondary btn-add-employee" id="btnToggleSingleAdd"
+                        title="เพิ่มข้อมูลพนักงานใหม่">
+                        <svg class="btn-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        <span>+ เพิ่มพนักงาน</span>
+                    </button>
+
+                    <!-- ปุ่ม Reset การลงทะเบียน (แสดง Lightbox ยืนยัน) -->
+                    <button type="button" class="btn-warning btn-reset-reg-trigger" id="btnOpenResetRegModal"
+                        title="รีเซ็ตสถานะการลงทะเบียนของพนักงานทั้งหมด">
+                        <svg class="btn-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                        </svg>
+                        <span>Reset ลงทะเบียน</span>
+                    </button>
+
+                    <!-- ปุ่มลบพนักงาน (แสดง Lightbox ยืนยันการลบ) -->
+                    <button type="button" class="btn-danger btn-delete-all-trigger" id="btnOpenDeleteModal"
+                        title="ลบข้อมูลพนักงานทั้งหมด">
+                        <svg class="btn-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                        <span>ลบพนักงาน</span>
+                    </button>
+
+                    <!-- ปุ่มส่งออก Excel -->
+                    <button type="button" class="btn-secondary btn-export-excel" id="btnExportExcel"
+                        title="ส่งออกข้อมูลทั้งหมดเป็นไฟล์ Excel .xlsx">
+                        <svg class="btn-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        <span>ส่งออก Excel</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Secondary Filter Bar (Search & Dropdowns) -->
+            <div class="table-filter-bar">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="search" id="searchParticipant" name="member_filter_query" class="form-input search-input"
+                        placeholder="ค้นหา employee_id, emp_name, สาขา, RH, Table..."
+                        autocomplete="new-password" autocapitalize="off" spellcheck="false"
+                        readonly onfocus="this.removeAttribute('readonly');">
+                    <button type="button" class="btn-search-clear" id="btnClearSearchParticipant"
+                        title="ล้างข้อความค้นหา" style="display: none;">✕</button>
+                </div>
+
+                <div class="filter-dropdowns-group">
+                    <select id="filterTeamSelect" class="form-select filter-select">
+                        <option value="all">emp_reward: ทั้งหมด</option>
+                    </select>
+
+                    <select id="filterStatusSelect" class="form-select filter-select">
+                        <option value="all">สถานะรางวัล: ทั้งหมด</option>
+                        <option value="eligible">มีสิทธิ์ลุ้นรางวัล</option>
+                        <option value="winner">ได้รับรางวัลแล้ว</option>
+                    </select>
+
+                    <button type="button" class="btn-secondary btn-sm" id="btnClearParticipantFilter"
+                        title="ล้างการค้นหาและตัวกรองทั้งหมด">
+                        🔄 ล้างตัวกรอง
+                    </button>
+                </div>
+            </div>
+
+            <!-- Data Table with optimized proportions -->
+            <div class="table-responsive">
+                <table class="admin-table crsdg-member-table" id="participantsTable">
+                    <thead>
+                        <tr>
+                            <th class="col-th-num sortable-th" data-sort="num" title="คลิกเพื่อเรียงลำดับตามแถว">
+                                <div class="th-content"><span>#</span><span class="sort-icon">⇅</span></div>
+                            </th>
+                            <th class="col-th-photo">รูป</th>
+                            <th class="col-th-empid sortable-th" data-sort="id"
+                                title="คลิกเพื่อเรียงลำดับตาม employee_id">
+                                <div class="th-content"><span>employee_id</span><span class="sort-icon">⇅</span></div>
+                            </th>
+                            <th class="col-th-name sortable-th" data-sort="name"
+                                title="คลิกเพื่อเรียงลำดับตาม emp_name">
+                                <div class="th-content"><span>emp_name</span><span class="sort-icon">⇅</span></div>
+                            </th>
+                            <th class="sortable-th" data-sort="branch" title="คลิกเพื่อเรียงลำดับตาม emp_branch">
+                                <div class="th-content"><span>emp_branch</span><span class="sort-icon">⇅</span></div>
+                            </th>
+                            <th class="col-th-dept sortable-th" data-sort="group"
+                                title="คลิกเพื่อเรียงลำดับตาม emp_rh">
+                                <div class="th-content"><span>emp_rh</span><span class="sort-icon">⇅</span></div>
+                            </th>
+                            <th class="sortable-th" data-sort="reward" title="คลิกเพื่อเรียงลำดับตาม emp_reward">
+                                <div class="th-content"><span>emp_reward</span><span class="sort-icon">⇅</span></div>
+                            </th>
+                            <th class="col-th-member sortable-th" data-sort="member"
+                                title="คลิกเพื่อเรียงลำดับตามสถานะ Member">
+                                <div class="th-content"><span>Member</span><span class="sort-icon">⇅</span></div>
+                            </th>
+                            <th class="sortable-th" data-sort="table" title="คลิกเพื่อเรียงลำดับตาม Table">
+                                <div class="th-content"><span>Table</span><span class="sort-icon">⇅</span></div>
+                            </th>
+                            <th class="col-th-regtime sortable-th" data-sort="regTime"
+                                title="คลิกเพื่อเรียงลำดับตามเวลาลงทะเบียน">
+                                <div class="th-content"><span>เวลาลงทะเบียน</span><span class="sort-icon">⇅</span></div>
+                            </th>
+                            <th class="col-th-status sortable-th" data-sort="prize"
+                                title="คลิกเพื่อเรียงลำดับตามผลสุ่มรางวัล">
+                                <div class="th-content"><span>ผลสุ่มรางวัล</span><span class="sort-icon">⇅</span>
+                                </div>
+                            </th>
+                            <th class="col-th-actions">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="participantsTableBody">
+                        <!-- Dynamic Content Rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Bar (30 rows per page) -->
+            <div class="table-pagination-bar" id="participantsPaginationBar" style="display: none;">
+                <div class="pagination-info" id="participantsPaginationInfo">
+                    แสดงรายการที่ 1 - 30 จากทั้งหมด 0 ท่าน
+                </div>
+                <div class="pagination-controls" id="participantsPaginationControls">
+                    <!-- Dynamic Page Buttons -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 0: ลงทะเบียน (Registration Dashboard & Group Stacked Bar Chart)
+             ======================================================== -->
+        <section class="admin-tab-pane" id="tab-registration">
+            <!-- Top Action & Stat Header -->
+            <div class="table-top-action-bar" style="margin-bottom: 16px;">
+                <div class="table-title-group">
+                    <h2 class="admin-card-title">
+                        แดชบอร์ดการลงทะเบียนผู้ร่วมงาน <code class="table-name-badge">oneretail_member</code>
+                    </h2>
+                    <p class="admin-card-desc">สถิติและสถานะการลงทะเบียนเข้าร่วมกิจกรรมแยกตามกลุ่ม</p>
+                </div>
+                <div class="table-primary-actions">
+                    <button type="button" class="btn-primary btn-qr-trigger" id="btnOpenRegQrModal"
+                        title="เปิด QR Code สำหรับให้พนักงานสแกนลงทะเบียน">
+                        <svg class="btn-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        <span>QR Code ลงทะเบียน</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Registration Metrics Grid -->
+            <div class="reg-metrics-grid">
+                <div class="reg-metric-card">
+                    <div class="reg-metric-icon">👥</div>
+                    <div class="reg-metric-body">
+                        <div class="reg-metric-val" id="regTotalCount">0</div>
+                        <div class="reg-metric-lbl">สมาชิกทั้งหมด</div>
+                    </div>
+                </div>
+                <div class="reg-metric-card card-highlight-success">
+                    <div class="reg-metric-icon">✅</div>
+                    <div class="reg-metric-body">
+                        <div class="reg-metric-val" id="regSuccessCount">0</div>
+                        <div class="reg-metric-lbl">
+                            ลงทะเบียนสำเร็จแล้ว <span id="regSuccessPct"
+                                style="color: #34d399; font-weight: 600;">(0%)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="reg-metric-card card-highlight-pending">
+                    <div class="reg-metric-icon">⏳</div>
+                    <div class="reg-metric-body">
+                        <div class="reg-metric-val" id="regPendingCount">0</div>
+                        <div class="reg-metric-lbl">
+                            ยังไม่ได้ลงทะเบียน <span id="regPendingPct"
+                                style="color: #fbbf24; font-weight: 600;">(0%)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="reg-metric-card" style="border-color: rgba(251, 191, 36, 0.35);">
+                    <div class="reg-metric-icon">🎟️</div>
+                    <div class="reg-metric-body">
+                        <div class="reg-metric-val" id="regGuestCount" style="color: #fcd34d;">0</div>
+                        <div class="reg-metric-lbl">Guest (ลงทะเบียนเพิ่ม)</div>
+                    </div>
+                </div>
+                <div class="reg-metric-card">
+                    <div class="reg-metric-icon">🪑</div>
+                    <div class="reg-metric-body">
+                        <div class="reg-metric-val" id="regGroupsCount">0</div>
+                        <div class="reg-metric-lbl">จำนวนโต๊ะทั้งหมด</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Table Registration Matrix (2 Columns x 25 Tables, 10 Seat Boxes per Table, Colored by emp_reward) -->
+            <div class="admin-card reg-table-matrix-card" id="regTableMatrixCard" style="margin-bottom: 20px;">
+                <div class="reg-table-matrix-header">
+                    <div class="reg-table-matrix-title-group">
+                        <h3 class="admin-card-title" style="margin: 0;">🪑 ผังสถานะลงทะเบียนรายโต๊ะ</h3>
+                        <span class="table-count-tag" id="regTableMatrixSummary">0 โต๊ะ</span>
+                        <button type="button" class="btn-secondary btn-sm" id="btnOpenSeatingMapModal"
+                            style="padding: 4px 12px; font-size: 0.8rem; border-color: rgba(96, 165, 250, 0.45); color: #93c5fd;">
+                            🗺️ ผังที่นั่ง
+                        </button>
+                    </div>
+                    <div class="reg-seat-legend">
+                        <span class="reg-legend-chip"><span class="reg-seat-box seat-ga"></span> Grand Ambassador</span>
+                        <span class="reg-legend-chip"><span class="reg-seat-box seat-amb"></span> Ambassador</span>
+                        <span class="reg-legend-chip"><span class="reg-seat-box seat-dia"></span> Diamond</span>
+                        <span class="reg-legend-chip"><span class="reg-seat-box seat-rs"></span> Rising Star</span>
+                        <span class="reg-legend-chip"><span class="reg-seat-box seat-other"></span> อื่นๆ</span>
+                        <span class="reg-legend-chip"><span class="reg-seat-box seat-empty"></span> ยังไม่ลงทะเบียน</span>
+                    </div>
+                </div>
+                <div class="reg-table-matrix-grid" id="regTableMatrixGrid">
+                    <!-- Rendered dynamically by JS: 4 columns -->
+                </div>
+            </div>
+
+            <!-- Horizontal Stacked Bar Chart by emp_reward -->
+            <div class="admin-card reg-reward-hbar-card" id="regRewardHbarCard" style="margin-bottom: 20px;">
+                <div class="reg-table-matrix-header">
+                    <div class="reg-table-matrix-title-group">
+                        <h3 class="admin-card-title" style="margin: 0;">📊 กราฟแท่งแนวนอนสรุปผู้ลงทะเบียนตามระดับ emp_reward</h3>
+                        <span class="table-count-tag" id="regRewardHbarSummary">0 ระดับ</span>
+                    </div>
+                    <div class="chart-legend-row">
+                        <span class="legend-item"><span class="legend-dot dot-reg"></span> ลงทะเบียนแล้ว</span>
+                        <span class="legend-item"><span class="legend-dot dot-unreg"></span> ยังไม่ลงทะเบียน</span>
+                    </div>
+                </div>
+                <div class="reg-reward-hbar-list" id="regRewardHbarList">
+                    <!-- Rendered dynamically by JS -->
+                </div>
+            </div>
+
+            <!-- Registration Charts: 2 Columns Row (60% / 40%) -->
+            <div class="reg-charts-2col-grid">
+                <!-- Column 1 (Left 60%): Stacked Bar Chart Card by Group -->
+                <div class="admin-card chart-card-box">
+                    <div class="chart-card-header">
+                        <div class="chart-title-area">
+                            <h3 class="admin-card-title">📊 กราฟแท่งสัดส่วนผู้ลงทะเบียนแยกตามกลุ่ม</h3>
+                            <p class="admin-card-desc">จำนวนผู้ลงทะเบียนแล้ว และยังไม่ลงทะเบียน (รวมในแท่งเดียวกัน)</p>
+                        </div>
+                        <div class="chart-legend-row">
+                            <span class="legend-item"><span class="legend-dot dot-reg"></span> ลงทะเบียนแล้ว</span>
+                            <span class="legend-item"><span class="legend-dot dot-unreg"></span> ยังไม่ลงทะเบียน</span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Vertical Stacked Bar Chart Container -->
+                    <div class="stacked-bar-chart-container" id="regStackedBarChart">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+                </div>
+
+                <!-- Column 2 (Right 40%): 24-Hour Registration Timeline Line Chart -->
+                <div class="admin-card chart-card-box">
+                    <div class="chart-card-header">
+                        <div class="chart-title-area">
+                            <h3 class="admin-card-title">📈 กราฟเส้นช่วงเวลาลงทะเบียน (24 ชั่วโมง)</h3>
+                            <p class="admin-card-desc">สถิติจำนวนผู้ลงทะเบียนในแต่ละช่วงชั่วโมงของวัน (00:00 - 23:00 น.)
+                            </p>
+                        </div>
+                        <div class="chart-peak-badge" id="regPeakHourBadge">
+                            <span class="peak-icon">⚡</span> <span id="regPeakHourText">ช่วงเวลาสูงสุด: -</span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic SVG 24-Hour Line Chart Container -->
+                    <div class="line-chart-container" id="reg24hLineChartContainer">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             TAB: กล่องของขวัญหน้างาน (oneretail_box - Starbucks 300)
+             ======================================================== -->
+        <section class="admin-tab-pane" id="tab-box">
+            <!-- 4 KPI Summary Cards for Gift Box (oneretail_box) -->
+            <div class="winner-kpi-grid prize-kpi-grid" style="margin-bottom: 20px;">
+                <div class="winner-kpi-card card-kpi-orange">
+                    <div class="kpi-icon-box">👑</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">Grand Ambassador</div>
+                        <div class="kpi-number" id="kpiBoxGA">0 / 10</div>
+                        <div class="kpi-subtext" id="kpiBoxGARemain">คงเหลือ 10 รางวัล</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-blue">
+                    <div class="kpi-icon-box">⭐</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">Ambassador</div>
+                        <div class="kpi-number" id="kpiBoxAmb">0 / 20</div>
+                        <div class="kpi-subtext" id="kpiBoxAmbRemain">คงเหลือ 20 รางวัล</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-cyan"
+                    style="background: rgba(14, 165, 233, 0.12); border-color: rgba(14, 165, 233, 0.35);">
+                    <div class="kpi-icon-box" style="color: #38bdf8; background: rgba(14, 165, 233, 0.2);">💎</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">Diamond</div>
+                        <div class="kpi-number" id="kpiBoxDia" style="color: #38bdf8;">0 / 30</div>
+                        <div class="kpi-subtext" id="kpiBoxDiaRemain">คงเหลือ 30 รางวัล</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-green">
+                    <div class="kpi-icon-box">✅</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">รับรางวัลแล้ว (Claimed)</div>
+                        <div class="kpi-number" id="kpiBoxClaimed">0 / 0</div>
+                        <div class="kpi-subtext" id="kpiBoxOpenedTotal">เปิดกล่องแล้วทั้งหมด 0 คน</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card al-reward-card">
+                <div class="table-top-action-bar reward-top-bar" style="flex-wrap: wrap; gap: 12px;">
+                    <div class="top-bar-left" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <img src="images/Starbucks-300.png" alt="Starbucks 300"
+                            style="height: 44px; width: auto; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2);">
+                        <div>
+                            <h2 style="margin: 0; font-size: 1.15rem; color: #f8fafc;">
+                                📦 กล่องของขวัญ (บัตรกำนัล Starbucks 300 บาท) — ตาราง <code>oneretail_box</code>
+                            </h2>
+                            <p style="margin: 2px 0 0; font-size: 0.82rem; color: #94a3b8;">
+                                1 คนเปิดได้ 1 กล่อง • คุมโควตาแยกตามระดับ emp_reward ด้วย Firestore Atomic Transaction
+                            </p>
+                        </div>
+                    </div>
+                    <div class="top-bar-right" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <label style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.35); color: #6ee7b7; font-size: 0.85rem; cursor: pointer;">
+                            <input type="checkbox" id="toggleBoxActivityOpen" checked style="width: 16px; height: 16px; accent-color: #10b981; cursor: pointer;">
+                            <span>เปิดกิจกรรมให้ผู้ร่วมงานสุ่ม</span>
+                        </label>
+                        <button type="button" class="btn-secondary btn-sm" id="btnRefreshBox">🔄 รีเฟรช</button>
+                        <button type="button" class="btn-success btn-sm" id="btnExportBoxExcel">📥 Export Excel</button>
+                        <button type="button" class="btn-danger btn-sm" id="btnResetBoxAll">🗑️ รีเซ็ตกล่องทั้งหมด</button>
+                    </div>
+                </div>
+
+                <!-- Inline Quota & Draw Strategy Control Bar -->
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 16px; margin-bottom: 14px; border-radius: 12px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255,255,255,0.1);">
+                    <div class="box-quota-inline-group">
+                        <label style="font-size: 0.84rem; color: #fcd34d;">👑 Grand Ambassador:</label>
+                        <input type="number" id="inputBoxQuotaGA" class="box-quota-input" min="0" value="10">
+                        <label style="font-size: 0.84rem; color: #93c5fd;">⭐ Ambassador:</label>
+                        <input type="number" id="inputBoxQuotaAmb" class="box-quota-input" min="0" value="20">
+                        <label style="font-size: 0.84rem; color: #67e8f9;">💎 Diamond:</label>
+                        <input type="number" id="inputBoxQuotaDia" class="box-quota-input" min="0" value="30">
+                        <label style="font-size: 0.84rem; color: #cbd5e1; margin-left: 4px;">วิธีสุ่ม:</label>
+                        <select id="selectBoxStrategy" class="form-input" style="width: auto; min-width: 240px; padding: 6px 10px; font-size: 0.84rem;">
+                            <option value="dynamic">🎲 Dynamic Quota Probability (สุ่มกระจาย)</option>
+                            <option value="first_come">⚡ First-Come (เปิดก่อนได้ก่อนจนครบโควตา)</option>
+                        </select>
+                        <button type="button" class="btn-primary btn-sm" id="btnSaveBoxConfig">💾 บันทึกโควตา</button>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <select id="filterBoxTierSelect" class="form-input" style="width: auto; min-width: 170px; padding: 6px 10px; font-size: 0.84rem;">
+                            <option value="all">ทุกระดับ (emp_reward)</option>
+                            <option value="Grand Ambassador">👑 Grand Ambassador</option>
+                            <option value="Ambassador">⭐ Ambassador</option>
+                            <option value="Diamond">💎 Diamond</option>
+                        </select>
+                        <select id="filterBoxResultSelect" class="form-input" style="width: auto; min-width: 170px; padding: 6px 10px; font-size: 0.84rem;">
+                            <option value="all">ผลลัพธ์ทั้งหมด</option>
+                            <option value="won">🎉 ได้รับรางวัลเท่านั้น</option>
+                            <option value="claimed">✅ ยืนยันรับรางวัลแล้ว</option>
+                            <option value="unclaimed">⏳ ได้รางวัล (ยังไม่กดยืนยัน)</option>
+                            <option value="missed">➖ ไม่ได้รับรางวัล</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Box Records Table -->
+                <div class="table-responsive dark-table-scroll">
+                    <table class="data-table" id="boxRecordsTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 4%; text-align: center;">#</th>
+                                <th style="width: 13%;">เวลาเปิดกล่อง</th>
+                                <th style="width: 9%;">รหัสพนักงาน</th>
+                                <th style="width: 16%;">ชื่อ - นามสกุล</th>
+                                <th style="width: 12%;">ระดับ (emp_reward)</th>
+                                <th style="width: 13%;">สาขา / สังกัด</th>
+                                <th style="width: 6%; text-align: center;">กล่องที่</th>
+                                <th style="width: 12%; text-align: center;">ผลการสุ่ม</th>
+                                <th style="width: 10%; text-align: center;">สถานะรับรางวัล</th>
+                                <th style="width: 5%; text-align: center;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="boxRecordsTableBody">
+                            <!-- Rendered dynamically by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             TAB: จัดการรายการของขวัญสุ่ม (oneretail_gift)
+             ======================================================== -->
+        <section class="admin-tab-pane" id="tab-gifts">
+            <!-- 4 KPI Summary Cards for Gifts (oneretail_gift) -->
+            <div class="winner-kpi-grid prize-kpi-grid" style="margin-bottom: 20px;">
+                <div class="winner-kpi-card card-kpi-orange">
+                    <div class="kpi-icon-box">🎀</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">รายการของขวัญสุ่มทั้งหมด</div>
+                        <div class="kpi-number" id="kpiGiftItemsCount">0</div>
+                        <div class="kpi-subtext">รายการใน oneretail_gift</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-blue">
+                    <div class="kpi-icon-box">📦</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">จำนวนของขวัญสุ่มรวม</div>
+                        <div class="kpi-number" id="kpiGiftTotalQty">0</div>
+                        <div class="kpi-subtext">จำนวนชิ้นของขวัญทั้งหมด</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-green">
+                    <div class="kpi-icon-box">✓</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">สุ่มมอบของขวัญแล้ว</div>
+                        <div class="kpi-number" id="kpiGiftDrawnQty">0</div>
+                        <div class="kpi-subtext" id="kpiGiftDrawnPercent">0% สุ่มของขวัญแล้ว</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-cyan"
+                    style="background: rgba(14, 165, 233, 0.12); border-color: rgba(14, 165, 233, 0.35);">
+                    <div class="kpi-icon-box" style="color: #38bdf8; background: rgba(14, 165, 233, 0.2);">✨</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">ของขวัญสุ่มคงเหลือ</div>
+                        <div class="kpi-number" id="kpiGiftRemainingQty" style="color: #38bdf8;">0</div>
+                        <div class="kpi-subtext">พร้อมสำหรับการสุ่มต่อไป</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card al-reward-card">
+                <div class="table-top-action-bar reward-top-bar">
+                    <div class="table-title-group">
+                        <h2 class="admin-card-title">
+                            จัดการรายการของขวัญสุ่ม (oneretail_gift)
+                        </h2>
+                        <p class="admin-card-desc">
+                            กำหนดลำดับ รายการ จำนวน เงื่อนไขการสุ่ม และลิงก์รูปภาพในตาราง oneretail_gift
+                        </p>
+                    </div>
+                    <div class="table-primary-actions reward-filter-actions">
+                        <div class="filter-group-inline">
+                            <label for="giftGroupFilter" class="filter-label-inline">กรองกลุ่ม:</label>
+                            <select id="giftGroupFilter" class="form-input select-filter-group">
+                                <option value="all">ทุกกลุ่ม (All)</option>
+                                <option value="Group Extra">Group Extra</option>
+                                <option value="Management">Management</option>
+                                <option value="Group-1">Group-1</option>
+                                <option value="Group-2">Group-2</option>
+                                <option value="Group-3">Group-3</option>
+                                <option value="Group-4">Group-4</option>
+                                <option value="Group-5">Group-5</option>
+                                <option value="Group-6">Group-6</option>
+                                <option value="Group-7">Group-7</option>
+                                <option value="Group-8">Group-8</option>
+                                <option value="Group-9">Group-9</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn-secondary" id="btnRefreshGifts" title="รีเฟรชข้อมูลของขวัญสุ่ม">
+                            🔄 รีเฟรช
+                        </button>
+                        <button type="button" class="btn-primary" id="btnOpenAddGiftModal" title="เพิ่มของขวัญสุ่มใหม่">
+                            + เพิ่มของขวัญสุ่มใหม่
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="admin-table al-reward-table" id="alGiftTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 56px; text-align: center;">ลำดับ</th>
+                                <th style="width: 72px; text-align: center;">รูปรางวัล</th>
+                                <th style="width: 145px;">กลุ่ม (Group)</th>
+                                <th style="min-width: 220px;">รายการของขวัญสุ่ม</th>
+                                <th style="width: 132px; text-align: center;">Grand Ambassador</th>
+                                <th style="width: 108px; text-align: center;">Ambassador</th>
+                                <th style="width: 92px; text-align: center;">Diamond</th>
+                                <th style="width: 96px; text-align: center;">จำนวนทั้งหมด</th>
+                                <th style="width: 84px; text-align: center;">สุ่มแล้ว</th>
+                                <th style="width: 84px; text-align: center;">คงเหลือ</th>
+                                <th style="width: 96px; text-align: center;">แสดงผล</th>
+                                <th style="width: 78px; text-align: center;">เรียงลำดับ</th>
+                                <th style="width: 96px; text-align: center;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="giftsTableBody">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 2.6: รางวัลสุ่ม (Gift Winners Roster - oneretail_gift)
+             ======================================================== -->
+        <section class="admin-tab-pane" id="tab-gift-winners">
+            <!-- 3 KPI Cards at Top -->
+            <div class="winner-kpi-grid">
+                <div class="winner-kpi-card card-kpi-orange">
+                    <div class="kpi-icon-box">🎀</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">มอบรางวัลสุ่มแล้วทั้งหมด</div>
+                        <div class="kpi-number" id="kpiTotalGiftWinners">0</div>
+                        <div class="kpi-subtext">บันทึกลงตาราง oneretail_gift</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-blue">
+                    <div class="kpi-icon-box">👥</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">ผู้มีสิทธิ์สุ่มรางวัล</div>
+                        <div class="kpi-number" id="kpiGiftEligibleCount">0</div>
+                        <div class="kpi-subtext">ลงทะเบียนแล้ว & มีชื่อพนักงาน</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-green">
+                    <div class="kpi-icon-box">✓</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">รับรางวัลเรียบร้อยแล้ว</div>
+                        <div class="kpi-number" id="kpiGiftDeliveredCount">0</div>
+                        <div class="kpi-subtext" id="kpiGiftDeliveredPercent">0% รับของรางวัลแล้ว</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gift Winners Roster Table Card -->
+            <div class="admin-card winner-roster-card">
+                <div class="table-top-action-bar winner-roster-top-bar">
+                    <div class="table-title-group">
+                        <h2 class="admin-card-title">
+                            รายชื่อผู้ได้รับรางวัลสุ่มทั้งหมด (oneretail_gift)
+                        </h2>
+                    </div>
+                    <div class="table-primary-actions winner-action-toolbar">
+                        <button type="button" class="btn-outline-blue" id="btnExportGiftWinnersExcel"
+                            title="ส่งออกรายชื่อผู้ได้รับรางวัลสุ่มเป็น Excel">
+                            📥 Load Excel
+                        </button>
+                        <button type="button" class="btn-outline-red" id="btnResetGiftWinners"
+                            title="รีเซ็ตผลการสุ่มของขวัญสุ่มทั้งหมด">
+                            🔄 Reset รางวัลสุ่ม
+                        </button>
+                        <div class="eligibility-switch-box" title="สลับเงื่อนไขการสุ่มระหว่าง สุ่มทั้งหมด กับ เฉพาะผู้ลงทะเบียน">
+                            <span class="elig-label elig-label-all">สุ่มทั้งหมด</span>
+                            <label class="elig-toggle-switch">
+                                <input type="checkbox" id="toggleEligibilityGifts" class="js-draw-eligibility-toggle" checked>
+                                <span class="elig-toggle-slider"></span>
+                            </label>
+                            <span class="elig-label elig-label-reg active">เฉพาะผู้ลงทะเบียน</span>
+                        </div>
+                        <a href="random.html" target="_blank" class="btn-gradient-blue" id="btnGoToGiftRewardStage"
+                            title="เปิดหน้าจอเวทีสุ่มของขวัญ (random.html)">
+                            🎁 สุ่มรางวัล
+                        </a>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="admin-table winner-roster-table" id="giftWinnersRosterTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 46px; text-align: center;">#</th>
+                                <th style="width: 170px;">เวลาที่สุ่ม</th>
+                                <th style="width: 94px; text-align: center;">รหัสพนักงาน</th>
+                                <th style="width: 17%; min-width: 170px;">ชื่อ - นามสกุล</th>
+                                <th style="width: 17%; min-width: 175px;">สาขา / โซน</th>
+                                <th style="width: 72px; text-align: center;">กลุ่ม</th>
+                                <th style="width: 145px; text-align: center;">emp_reward</th>
+                                <th style="width: 22%; min-width: 230px;">ชื่อรางวัล</th>
+                                <th style="width: 132px; text-align: center;">สถานะการรับรางวัล</th>
+                                <th style="width: 58px; text-align: center;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="giftWinnersTableBody" class="winners-table-body">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 3: จัดการของรางวัล (Prizes Management)
+             ======================================================== -->
+        <!-- ========================================================
+             TAB 3: จัดการรายการของรางวัล (AL_Reward) - Strictly Image 1
+             ======================================================== -->
+        <section class="admin-tab-pane" id="tab-prizes">
+            <!-- 4 KPI Summary Cards for Prizes (oneretail_reward) -->
+            <div class="winner-kpi-grid prize-kpi-grid" style="margin-bottom: 20px;">
+                <div class="winner-kpi-card card-kpi-orange">
+                    <div class="kpi-icon-box">🎁</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">รายการของรางวัลทั้งหมด</div>
+                        <div class="kpi-number" id="kpiPrizeItemsCount">0</div>
+                        <div class="kpi-subtext">รายการใน oneretail_reward</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-blue">
+                    <div class="kpi-icon-box">📦</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">จำนวนของรางวัลรวม</div>
+                        <div class="kpi-number" id="kpiPrizeTotalQty">0</div>
+                        <div class="kpi-subtext">จำนวนชิ้นของรางวัลทั้งหมด</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-green">
+                    <div class="kpi-icon-box">✓</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">สุ่มมอบรางวัลแล้ว</div>
+                        <div class="kpi-number" id="kpiPrizeDrawnQty">0</div>
+                        <div class="kpi-subtext" id="kpiPrizeDrawnPercent">0% สุ่มรางวัลแล้ว</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-cyan"
+                    style="background: rgba(14, 165, 233, 0.12); border-color: rgba(14, 165, 233, 0.35);">
+                    <div class="kpi-icon-box" style="color: #38bdf8; background: rgba(14, 165, 233, 0.2);">✨</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">ของรางวัลคงเหลือ</div>
+                        <div class="kpi-number" id="kpiPrizeRemainingQty" style="color: #38bdf8;">0</div>
+                        <div class="kpi-subtext">พร้อมสำหรับการสุ่มต่อไป</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card al-reward-card">
+                <div class="table-top-action-bar reward-top-bar">
+                    <div class="table-title-group">
+                        <h2 class="admin-card-title">
+                            จัดการรายการของรางวัล (oneretail_reward)
+                        </h2>
+                        <p class="admin-card-desc">
+                            กำหนดลำดับ รายการ จำนวน และลิงก์รูปภาพ เชื่อมต่อกับตัวเลือกระบบสุ่มรางวัลอัตโนมัติ
+                        </p>
+                    </div>
+                    <div class="table-primary-actions reward-filter-actions">
+                        <div class="filter-group-inline">
+                            <label for="prizeGroupFilter" class="filter-label-inline">กรองกลุ่ม:</label>
+                            <select id="prizeGroupFilter" class="form-input select-filter-group">
+                                <option value="all">ทุกกลุ่ม (All)</option>
+                                <option value="Group Extra">Group Extra</option>
+                                <option value="Management">Management</option>
+                                <option value="Group-1">Group-1</option>
+                                <option value="Group-2">Group-2</option>
+                                <option value="Group-3">Group-3</option>
+                                <option value="Group-4">Group-4</option>
+                                <option value="Group-5">Group-5</option>
+                                <option value="Group-6">Group-6</option>
+                                <option value="Group-7">Group-7</option>
+                                <option value="Group-8">Group-8</option>
+                                <option value="Group-9">Group-9</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn-secondary" id="btnRefreshPrizes" title="รีเฟรชข้อมูลของรางวัล">
+                            🔄 รีเฟรช
+                        </button>
+                        <button type="button" class="btn-primary" id="btnOpenAddPrizeModal" title="เพิ่มของรางวัลใหม่">
+                            + เพิ่มของรางวัลใหม่
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="admin-table al-reward-table" id="alRewardTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 55px; text-align: center;">ลำดับ</th>
+                                <th style="width: 70px; text-align: center;">รูปรางวัล</th>
+                                <th style="width: 155px;">กลุ่ม (Group)</th>
+                                <th style="min-width: 180px;">รายการของรางวัล</th>
+                                <th style="width: 145px; text-align: center;">เงื่อนไขการสุ่ม</th>
+                                <th style="width: 70px; text-align: center;">รูปผู้บริหาร</th>
+                                <th style="width: 140px;">เจ้าของรางวัล</th>
+                                <th style="width: 115px; text-align: center;">ตำแหน่ง</th>
+                                <th style="width: 95px; text-align: center;">จำนวนทั้งหมด</th>
+                                <th style="width: 90px; text-align: center;">สุ่มแล้ว</th>
+                                <th style="width: 90px; text-align: center;">คงเหลือ</th>
+                                <th style="width: 96px; text-align: center;">แสดงผล</th>
+                                <th style="width: 75px; text-align: center;">เรียงลำดับ</th>
+                                <th style="width: 110px; text-align: center;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="prizesTableBody">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 4: รายชื่อผู้ได้รับรางวัลทั้งหมด (Prize Winners Roster) - Strictly Image 2
+             ======================================================== -->
+        <section class="admin-tab-pane" id="tab-winners">
+            <!-- 3 KPI Cards at Top -->
+            <div class="winner-kpi-grid">
+                <div class="winner-kpi-card card-kpi-orange">
+                    <div class="kpi-icon-box">🎁</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">มอบรางวัลแล้วทั้งหมด</div>
+                        <div class="kpi-number" id="kpiTotalWinners">0</div>
+                        <div class="kpi-subtext">บันทึกลงตาราง oneretail_member</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-blue">
+                    <div class="kpi-icon-box">👥</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">ผู้มีสิทธิ์สุ่มรางวัล</div>
+                        <div class="kpi-number" id="kpiEligibleCount">0</div>
+                        <div class="kpi-subtext">ลงทะเบียนแล้ว & มีชื่อพนักงาน</div>
+                    </div>
+                </div>
+                <div class="winner-kpi-card card-kpi-green">
+                    <div class="kpi-icon-box">✓</div>
+                    <div class="kpi-info-box">
+                        <div class="kpi-label">รับรางวัลเรียบร้อยแล้ว</div>
+                        <div class="kpi-number" id="kpiDeliveredCount">0</div>
+                        <div class="kpi-subtext" id="kpiDeliveredPercent">0% รับของรางวัลแล้ว</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Winners Roster Table Card -->
+            <div class="admin-card winner-roster-card">
+                <div class="table-top-action-bar winner-roster-top-bar">
+                    <div class="table-title-group">
+                        <h2 class="admin-card-title">
+                            รายชื่อผู้ได้รับรางวัลทั้งหมด (oneretail_member)
+                        </h2>
+                    </div>
+                    <div class="table-primary-actions winner-action-toolbar">
+                        <button type="button" class="btn-outline-blue" id="btnExportWinnersExcel"
+                            title="ส่งออกรายชื่อผู้ได้รับรางวัลเป็น Excel">
+                            📥 Load Excel
+                        </button>
+                        <button type="button" class="btn-outline-red" id="btnResetWinners"
+                            title="รีเซ็ตผลการสุ่มรางวัลทั้งหมด">
+                            🔄 Reset ผู้รับรางวัล
+                        </button>
+                        <div class="eligibility-switch-box" title="สลับเงื่อนไขการสุ่มระหว่าง สุ่มทั้งหมด กับ เฉพาะผู้ลงทะเบียน">
+                            <span class="elig-label elig-label-all">สุ่มทั้งหมด</span>
+                            <label class="elig-toggle-switch">
+                                <input type="checkbox" id="toggleEligibilityWinners" class="js-draw-eligibility-toggle" checked>
+                                <span class="elig-toggle-slider"></span>
+                            </label>
+                            <span class="elig-label elig-label-reg active">เฉพาะผู้ลงทะเบียน</span>
+                        </div>
+                        <a href="reward.html" target="_blank" class="btn-gradient-blue" id="btnGoToRewardStage"
+                            title="เปิดหน้าจอเวทีสุ่มรางวัล (reward.html)">
+                            🎁 สุ่มรางวัล
+                        </a>
+                        <a href="remote-reward.html" target="_blank" class="btn-gradient-orange"
+                            id="btnGoToRewardRemote" title="เปิดหน้ารีโมตควบคุมการสุ่มรางวัล (remote-reward.html)">
+                            📱 รีโมตควบคุม
+                        </a>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="admin-table winner-roster-table" id="winnersRosterTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 46px; text-align: center;">#</th>
+                                <th style="width: 170px;">เวลาที่สุ่ม</th>
+                                <th style="width: 94px; text-align: center;">รหัสพนักงาน</th>
+                                <th style="width: 19%; min-width: 185px;">ชื่อ - นามสกุล</th>
+                                <th style="width: 78px; text-align: center;">ตำแหน่ง</th>
+                                <th style="width: 76px; text-align: center;">กลุ่ม</th>
+                                <th style="width: 18%; min-width: 185px;">สาขา / โซน</th>
+                                <th style="width: 21%; min-width: 215px;">ชื่อรางวัล</th>
+                                <th style="width: 132px; text-align: center;">สถานะการรับรางวัล</th>
+                                <th style="width: 58px; text-align: center;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="winnersTableBody" class="winners-table-body">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- ========================================================
+             TAB 1.5: ทีมแข่งขัน (Competition Teams & Players - crsdg_player)
+             ======================================================== -->
+
+        <!-- ========================================================
+         LIGHTBOX: ADD / EDIT PRIZE MODAL (AL_Reward)
+         ======================================================== -->
+        <div class="modal-overlay" id="prizeEditModal" style="display: none;">
+            <div class="admin-card modal-card-box prize-edit-lightbox" style="width: 70vw; max-width: 70vw;">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title" id="prizeModalTitle">แก้ไขข้อมูลของรางวัล</h3>
+                    <button type="button" class="btn-modal-close" id="closePrizeModalBtn">✕</button>
+                </div>
+
+                <form id="prizeModalForm" class="lightbox-body-content">
+                    <input type="hidden" id="editPrizeId" value="">
+                    <input type="hidden" id="editPrizeTargetType" value="prize">
+
+                    <!-- Row 1: Order & Quantity (50% / 50%) -->
+                    <div class="form-grid-2col">
+                        <div class="form-group">
+                            <label for="editPrizeOrder">ลำดับ (Order) *</label>
+                            <input type="number" id="editPrizeOrder" class="form-input" min="1" value="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editPrizeQuantity">จำนวนรางวัล (Quantity) *</label>
+                            <input type="number" id="editPrizeQuantity" class="form-input" min="1" value="1" required>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Group Select & Group Name (50% / 50%) -->
+                    <div class="form-grid-2col">
+                        <div class="form-group">
+                            <label for="editPrizeGroupSelect">กลุ่มของรางวัล (Group) *</label>
+                            <select id="editPrizeGroupSelect" class="form-input">
+                                <option value="Group Extra">Group Extra</option>
+                                <option value="Group-1">Group-1</option>
+                                <option value="Group-2">Group-2</option>
+                                <option value="Group-3">Group-3</option>
+                                <option value="Group-4">Group-4</option>
+                                <option value="Group-5">Group-5</option>
+                                <option value="Group-6">Group-6</option>
+                                <option value="Group-7">Group-7</option>
+                                <option value="Group-8">Group-8</option>
+                                <option value="Group-9">Group-9</option>
+                                <option value="custom">+ ระบุกลุ่มเอง...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editPrizeGroupName" class="label-with-hint">
+                                <span>ชื่อกลุ่ม (Group Name)</span>
+                                <span class="label-hint">(แสดงผลหน้าสุ่มรางวัล)</span>
+                            </label>
+                            <input type="text" id="editPrizeGroupName" class="form-input" placeholder="Management"
+                                value="Management">
+                        </div>
+                    </div>
+
+                    <!-- Custom Group Input Row (if + ระบุกลุ่มเอง... selected) -->
+                    <div class="form-group" id="customGroupInputRow" style="display: none;">
+                        <label for="editPrizeGroupCustom">ระบุชื่อกลุ่มเอง (Custom Group Name)</label>
+                        <input type="text" id="editPrizeGroupCustom" class="form-input" placeholder="เช่น VIP Group">
+                    </div>
+
+                    <!-- Row 3: Prize Name (Full Width) -->
+                    <div class="form-group">
+                        <label for="editPrizeTitle">รายการของรางวัล (Prize Name) *</label>
+                        <input type="text" id="editPrizeTitle" class="form-input" placeholder="Lucky Draw" required>
+                    </div>
+
+                    <!-- Row 3.5: Draw Mode Condition (2 Options) -->
+                    <div class="form-group">
+                        <label>เงื่อนไขในการสุ่ม (Draw Mode) *</label>
+                        <div class="draw-mode-selector-grid" id="editPrizeDrawModeGroup">
+                            <label class="draw-mode-option-card">
+                                <input type="radio" name="editPrizeDrawMode" id="editPrizeDrawModeNormal" value="normal" checked>
+                                <div class="draw-mode-option-body">
+                                    <span class="draw-mode-option-icon">🎲</span>
+                                    <div class="draw-mode-option-text">
+                                        <div class="draw-mode-option-title">1. สุ่มปรกติ</div>
+                                        <div class="draw-mode-option-desc">หมุนสุ่มและหยุดแสดงผลอัตโนมัติตามวิธีการสุ่มเดิม</div>
+                                    </div>
+                                </div>
+                            </label>
+                            <label class="draw-mode-option-card">
+                                <input type="radio" name="editPrizeDrawMode" id="editPrizeDrawModeManual" value="manual_digit">
+                                <div class="draw-mode-option-body">
+                                    <span class="draw-mode-option-icon">🎰</span>
+                                    <div class="draw-mode-option-text">
+                                        <div class="draw-mode-option-title">2. สุ่มแบบเลือกเปิดตามหลัก</div>
+                                        <div class="draw-mode-option-desc">กดปุ่มหยุดทีละหลัก (หน้าเวที / Remote) ครบ 5 หลักจึงจุดพลุ</div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Row 3.6: Gift Tier Quotas (Only shown for oneretail_gift) -->
+                    <div class="gift-tier-quota-section" id="giftTierQuotaSection" style="display: none;">
+                        <label class="gift-tier-section-label">จำนวนของรางวัลแยกตามระดับสิทธิ์ (oneretail_gift)</label>
+                        <div class="form-grid-3col">
+                            <div class="form-group">
+                                <label for="editGiftQtyGrandAmbassador">👑 Grand Ambassador</label>
+                                <input type="number" id="editGiftQtyGrandAmbassador" class="form-input" min="0" value="0" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="editGiftQtyAmbassador">🏅 Ambassador</label>
+                                <input type="number" id="editGiftQtyAmbassador" class="form-input" min="0" value="0" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="editGiftQtyDiamond">💎 Diamond</label>
+                                <input type="number" id="editGiftQtyDiamond" class="form-input" min="0" value="0" placeholder="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Sponsor Name & Position (50% / 50%) -->
+                    <div class="form-grid-2col">
+                        <div class="form-group">
+                            <label for="editSponsorName">ผู้ที่เป็นเจ้าของรางวัล (ชื่อผู้บริหาร / เจ้าของรางวัล)</label>
+                            <input type="text" id="editSponsorName" class="form-input" placeholder="เช่น พี่เอก">
+                        </div>
+                        <div class="form-group">
+                            <label for="editSponsorPosition">ตำแหน่ง (Position)</label>
+                            <input type="text" id="editSponsorPosition" class="form-input"
+                                placeholder="เช่น EVP, Head of AL...">
+                        </div>
+                    </div>
+
+                    <!-- Row 5: Photo URLs & Previews Side-by-Side (50% / 50%) -->
+                    <div class="form-grid-2col photo-preview-grid">
+                        <!-- Left: Executive Photo & Preview -->
+                        <div class="photo-column-box">
+                            <div class="form-group">
+                                <label for="editSponsorPhoto">ลิงก์รูปผู้บริหาร (Executive Photo URL)</label>
+                                <input type="text" id="editSponsorPhoto" class="form-input"
+                                    placeholder="./images/P Eak.png">
+                                <div class="form-field-hint">รองรับ URL หรือ path รูปในโฟลเดอร์ images</div>
+                            </div>
+                            <div class="photo-preview-section">
+                                <div class="preview-label">ตัวอย่างรูปผู้บริหาร:</div>
+                                <div class="sponsor-preview-circle">
+                                    <img src="" id="sponsorPreviewImg" alt="Executive Preview" style="display: none;">
+                                    <div class="sponsor-preview-fallback" id="sponsorPreviewFallback">ผบ</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Prize Photo & Preview -->
+                        <div class="photo-column-box">
+                            <div class="form-group">
+                                <label for="editPrizePhoto">ลิงก์รูปของรางวัล (Prize Image URL)</label>
+                                <input type="text" id="editPrizePhoto" class="form-input"
+                                    placeholder="https:// หรือ /images/ หรือ 🎁">
+                                <div class="form-field-hint">รองรับ URL, path รูป หรืออิโมจิไอคอน</div>
+                            </div>
+                            <div class="photo-preview-section">
+                                <div class="preview-label">ตัวอย่างรูปของรางวัล:</div>
+                                <div class="prize-preview-box">
+                                    <img src="" id="prizePreviewImg" alt="Prize Preview" style="display: none;">
+                                    <div class="prize-preview-fallback" id="prizePreviewFallback">🎁</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer Actions -->
+                    <div class="modal-footer-actions">
+                        <button type="button" class="btn-secondary" id="cancelPrizeModalBtn">ยกเลิก</button>
+                        <button type="submit" class="btn-primary-blue" id="savePrizeModalBtn">บันทึกของรางวัล</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================================
+         LIGHTBOX 1: UPLOAD EXCEL FILE MODAL (Browse File & Import)
+         ======================================================== -->
+    <div class="modal-overlay" id="excelUploadModal" style="display: none;">
+        <div class="admin-card modal-card-box excel-upload-lightbox">
+            <div class="admin-card-header">
+                <div class="lightbox-header-title">
+                    <span class="lightbox-icon">📊</span>
+                    <h3 class="admin-card-title">อัปโหลดข้อมูลพนักงานจากไฟล์ Excel (.xlsx / .xls / .csv)</h3>
+                </div>
+                <button type="button" class="btn-modal-close" id="closeExcelUploadModalBtn">✕</button>
+            </div>
+
+            <div class="lightbox-body-content">
+                <p class="modal-instruction-text">
+                    กรุณาเลือกไฟล์ Excel เพื่อนำเข้าข้อมูลพนักงานลงในตาราง <code
+                        class="table-name-badge">oneretail_member</code> ระบบจะอ่านข้อมูลตามรูปแบบ (รองรับ 4 คอลัมน์ หรือ 3 คอลัมน์เดิม):
+                </p>
+
+                <!-- Structure Chips (9 Columns A-I) -->
+                <div class="excel-structure-chips" style="margin-bottom: 16px; flex-wrap: wrap; gap: 6px;">
+                    <span class="structure-chip chip-col-a">A: employee_id</span>
+                    <span class="structure-chip chip-col-b">B: emp_name</span>
+                    <span class="structure-chip chip-col-c">C: emp_branch</span>
+                    <span class="structure-chip chip-col-d">D: emp_zone</span>
+                    <span class="structure-chip chip-col-a">E: emp_rh</span>
+                    <span class="structure-chip chip-col-b">F: emp_reward</span>
+                    <span class="structure-chip chip-col-c">G: emp_position</span>
+                    <span class="structure-chip chip-col-d">H: Member</span>
+                    <span class="structure-chip chip-col-a">I: Table</span>
+                </div>
+
+                <!-- Dropzone / Browse Box inside Lightbox -->
+                <div class="excel-modal-dropzone" id="excelModalDropzone">
+                    <div class="excel-drop-icon">📂</div>
+                    <div class="excel-drop-main-text">
+                        <strong>ลากไฟล์มาวางในกรอบนี้</strong> หรือคลิกปุ่มเพื่อเลือกไฟล์จากเครื่อง
+                    </div>
+                    <button type="button" class="btn-primary btn-browse-action" id="btnBrowseExcelFile">
+                        📁 Browse File (เลือกไฟล์ Excel)
+                    </button>
+                    <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" style="display: none;">
+
+                    <!-- Selected File Info Badge -->
+                    <div class="selected-file-badge" id="selectedFileBadge" style="display: none;">
+                        <span class="file-icon">📄</span>
+                        <span class="file-name" id="selectedFileName">-</span>
+                        <span class="file-size" id="selectedFileSize">(-)</span>
+                    </div>
+                </div>
+
+                <!-- Import Mode Radios -->
+                <div class="modal-import-mode-bar">
+                    <span class="mode-label">รูปแบบการนำเข้า:</span>
+                    <label class="radio-label">
+                        <input type="radio" name="importModeRadio" value="append" checked>
+                        <span>➕ นำเข้าเพิ่มต่อท้าย / อัปเดตข้อมูลเดิม (Append)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="importModeRadio" value="replace">
+                        <span>🔄 ล้างและแทนที่ข้อมูลทั้งหมดในตาราง oneretail_member (Replace)</span>
+                    </label>
+                </div>
+
+                <!-- Parsed Preview Box inside Modal -->
+                <div class="excel-parsed-preview" id="excelParsedPreview" style="display: none;">
+                    <div class="preview-title" id="excelParsedSummary">
+                        พบข้อมูลพนักงานทั้งหมด <strong>0</strong> รายการ:
+                    </div>
+                    <div class="table-responsive" style="max-height: 180px; overflow-y: auto;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px; text-align: center;">#</th>
+                                    <th>employee_id</th>
+                                    <th>emp_name</th>
+                                    <th>emp_branch</th>
+                                    <th>emp_zone</th>
+                                    <th>emp_rh</th>
+                                    <th>emp_reward</th>
+                                    <th>emp_position</th>
+                                    <th style="text-align: center;">Member</th>
+                                    <th style="text-align: center;">Table</th>
+                                </tr>
+                            </thead>
+                            <tbody id="excelModalPreviewTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Text/CSV Paste Alternative Link -->
+                <div style="margin-top: 10px; text-align: right;">
+                    <button type="button" class="btn-link-sm" id="btnSwitchToTextPaste">
+                        📋 หรือวางข้อมูลแบบข้อความ (Text / CSV Paste)
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-actions-bar">
+                <button type="button" class="btn-secondary" id="cancelExcelUploadBtn">ยกเลิก</button>
+                <button type="button" class="btn-primary" id="confirmExcelUploadBtn" disabled>
+                    💾 ยืนยันบันทึกลงตาราง oneretail_member
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         LIGHTBOX 2: CONFIRM DELETE ALL MEMBERS MODAL
+         ======================================================== -->
+    <div class="modal-overlay" id="confirmDeleteAllModal" style="display: none;">
+        <div class="admin-card modal-card-box delete-confirm-lightbox">
+            <div class="admin-card-header">
+                <div class="lightbox-header-title">
+                    <span class="lightbox-icon" style="color: #ef4444;">⚠️</span>
+                    <h3 class="admin-card-title" style="color: #f87171;">ยืนยันการลบข้อมูลพนักงานทั้งหมด</h3>
+                </div>
+                <button type="button" class="btn-modal-close" id="closeDeleteAllModalBtn">✕</button>
+            </div>
+
+            <div class="lightbox-body-content">
+                <div class="delete-warning-banner">
+                    <div class="warning-icon-large">🗑️</div>
+                    <div class="warning-text-group">
+                        <div class="warning-main-heading">คุณต้องการลบข้อมูลพนักงานทั้งหมดออกจากระบบใช่หรือไม่?</div>
+                        <div class="warning-count-highlight">
+                            จำนวนพนักงานที่จะถูกลบ: <strong id="deleteModalCount">0</strong> ท่าน
+                        </div>
+                    </div>
+                </div>
+
+                <div class="delete-warning-notice">
+                    <p>⚠️ <strong>คำเตือน:</strong> การดำเนินการนี้จะทำการล้างข้อมูลพนักงานทั้งหมดในตาราง
+                        <code>oneretail_member</code> และปลดสมาชิกทั้งหมดออกจากทีมแข่งขัน
+                    </p>
+                    <p style="margin: 4px 0 0; color: #fca5a5;">ข้อมูลที่ลบแล้วจะไม่สามารถกู้คืนได้</p>
+                </div>
+
+                <!-- Password Confirmation Input (PIN: 111111) -->
+                <div
+                    style="margin-top: 16px; padding: 14px 16px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 10px;">
+                    <label for="deleteAdminPasswordInput"
+                        style="display: block; font-size: 0.88rem; color: #fca5a5; font-weight: 500; margin-bottom: 8px;">
+                        🔒 กรุณากรอกรหัสผ่านเพื่อยืนยันการลบ <span
+                            style="font-size: 0.78rem; color: #94a3b8;">(รหัสผ่าน: 111111)</span>
+                    </label>
+                    <input type="password" id="deleteAdminPasswordInput" class="form-input"
+                        placeholder="กรอกรหัสผ่าน 111111" maxlength="10" autocomplete="off"
+                        style="text-align: center; font-size: 1.15rem; font-weight: 700; letter-spacing: 4px; border-color: rgba(239, 68, 68, 0.5);">
+                    <div id="deletePasswordErrorMsg"
+                        style="color: #f87171; font-size: 0.82rem; margin-top: 6px; text-align: center; display: none;">
+                        ❌ รหัสผ่านไม่ถูกต้อง กรุณากรอก 111111
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions-bar">
+                <button type="button" class="btn-secondary" id="cancelDeleteAllModalBtn">ยกเลิก</button>
+                <button type="button" class="btn-danger" id="confirmDeleteAllBtn" disabled
+                    style="opacity: 0.45; cursor: not-allowed;">
+                    🗑️ ยืนยันการลบพนักงานทั้งหมด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         LIGHTBOX 3: PHOTO ZOOM, SCALE, ROTATE & CROP MODAL
+         ======================================================== -->
+    <div class="modal-overlay" id="photoCropModal" style="display: none;">
+        <div class="admin-card modal-card-box crop-modal-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">📷 ปรับลด-ขยาย ซูม & เลื่อนตำแหน่งรูปภาพพนักงาน</h3>
+                <button type="button" class="btn-modal-close" id="closeCropModalBtn">✕</button>
+            </div>
+
+            <div class="crop-modal-body">
+                <div class="crop-editor-layout">
+                    <!-- Interactive Canvas Viewport -->
+                    <div class="crop-canvas-wrapper" id="cropCanvasWrapper">
+                        <canvas id="cropCanvas" width="280" height="280"></canvas>
+                        <div class="crop-guide-overlay">
+                            <div class="crop-circle-guide"></div>
+                        </div>
+                    </div>
+
+                    <!-- Live Circular Avatar Preview Column -->
+                    <div class="crop-preview-column">
+                        <div class="crop-preview-label">ตัวอย่างผลลัพธ์ (Avatar):</div>
+                        <div class="crop-circle-preview-box">
+                            <canvas id="cropPreviewCanvas" width="84" height="84"></canvas>
+                        </div>
+                        <div class="crop-target-info">
+                            <div class="crop-target-name" id="cropEmpName">-</div>
+                            <div class="crop-target-id" id="cropEmpId">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Zoom Slider and Navigation Controls -->
+                <div class="zoom-controls-panel">
+                    <div class="zoom-slider-row">
+                        <button type="button" class="btn-zoom-step" id="btnZoomOut" title="ซูมออก">−</button>
+                        <input type="range" id="zoomRangeInput" min="0.30" max="3.5" step="0.05" value="1.0"
+                            class="zoom-slider">
+                        <button type="button" class="btn-zoom-step" id="btnZoomIn" title="ซูมเข้า">+</button>
+                        <span class="zoom-level-text" id="zoomLevelText">100%</span>
+                    </div>
+
+                    <div class="crop-helper-actions">
+                        <button type="button" class="btn-secondary btn-sm" id="btnRotateCrop">🔄 หมุน 90°</button>
+                        <button type="button" class="btn-secondary btn-sm" id="btnResetCrop">⏪
+                            รีเซ็ตซูมและตำแหน่ง</button>
+                        <span class="drag-hint-text">💡 คลิกค้างแล้วลากเพื่อเลื่อนตำแหน่งรูปภาพ</span>
+                    </div>
+                </div>
+            </div>
+
+            <input type="file" id="modalCropFileInput" accept="image/*" style="display: none;">
+
+            <div class="modal-actions-bar">
+                <button type="button" class="btn-secondary" id="btnChooseAnotherPhoto">📂 เลือกรูปอื่น...</button>
+                <button type="button" class="btn-secondary" id="cancelCropBtn">ยกเลิก</button>
+                <button type="button" class="btn-primary" id="saveCropBtn">💾 บันทึกรูปภาพลง oneretail_member</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         LIGHTBOX 4: EDIT MEMBER MODAL (oneretail_member with Integrated Photo Zoom/Crop)
+         ======================================================== -->
+    <div class="modal-overlay" id="editMemberModal" style="display: none;">
+        <div class="admin-card modal-card-box edit-member-lightbox" style="width: 62vw; max-width: 820px; padding: 18px 22px;">
+            <div class="admin-card-header" style="margin-bottom: 12px;">
+                <div class="lightbox-header-title">
+                    <span class="lightbox-icon">✏️</span>
+                    <h3 class="admin-card-title">แก้ไขข้อมูลพนักงาน & จัดการรูปภาพ (<code
+                            class="table-name-badge">oneretail_member</code>)</h3>
+                </div>
+                <button type="button" class="btn-modal-close" id="closeEditModalBtn">✕</button>
+            </div>
+            <form id="editMemberForm">
+                <input type="hidden" id="editOriginalEmpId">
+                <div class="edit-member-grid-layout" style="gap: 18px;">
+                    <!-- Left Column: Built-in Interactive Photo Zoom & Crop Editor -->
+                    <div class="edit-photo-panel">
+                        <div class="panel-section-title" style="margin-bottom: 8px;">📷 จัดการรูปภาพพนักงาน</div>
+
+                        <!-- Canvas Viewport -->
+                        <div class="crop-canvas-wrapper" id="editCropCanvasWrapper"
+                            style="width: 220px; height: 220px; margin: 0 auto; border-radius: 12px;">
+                            <canvas id="editCropCanvas" width="220" height="220"></canvas>
+                            <div class="crop-guide-overlay">
+                                <div class="crop-circle-guide"></div>
+                            </div>
+                        </div>
+
+                        <!-- Photo Buttons -->
+                        <div class="photo-btn-toolbar"
+                            style="display: flex; gap: 8px; justify-content: center; margin-top: 8px;">
+                            <button type="button" class="btn-secondary btn-sm" id="btnEditBrowsePhoto">
+                                📂 เลือกรูปภาพ...
+                            </button>
+                            <button type="button" class="btn-secondary btn-sm" id="btnEditRemovePhoto"
+                                style="color: #fca5a5;">
+                                ✕ นำรูปออก
+                            </button>
+                            <input type="file" id="editPhotoFileInput" accept="image/*" style="display: none;">
+                        </div>
+
+                        <!-- Zoom Slider -->
+                        <div class="zoom-controls-panel"
+                            style="margin-top: 8px; padding: 8px 10px; background: rgba(0, 0, 0, 0.28); border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.08);">
+                            <div class="zoom-slider-row" style="display: flex; align-items: center; gap: 6px;">
+                                <button type="button" class="btn-zoom-step" id="btnEditZoomOut"
+                                    title="ซูมออก (ย่อขนาดภาพ)">−</button>
+                                <input type="range" id="editZoomRangeInput" min="0.30" max="3.0" step="0.05" value="1.0"
+                                    class="zoom-slider">
+                                <button type="button" class="btn-zoom-step" id="btnEditZoomIn"
+                                    title="ซูมเข้า">+</button>
+                                <span class="zoom-level-text" id="editZoomLevelText"
+                                    style="width: 56px; text-align: right; font-size: 0.76rem;">100%</span>
+                            </div>
+                            <div class="crop-helper-actions"
+                                style="margin-top: 5px; display: flex; justify-content: space-between; align-items: center;">
+                                <button type="button" class="btn-secondary btn-sm" id="btnEditRotateCrop"
+                                    style="font-size: 0.72rem; padding: 2px 7px;">🔄 หมุน 90°</button>
+                                <button type="button" class="btn-secondary btn-sm" id="btnEditResetCrop"
+                                    style="font-size: 0.72rem; padding: 2px 7px;">⏪ รีเซ็ต</button>
+                                <span class="drag-hint-text" style="font-size: 0.7rem; color: #94a3b8;">💡 ลากเพื่อเลื่อน</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Compact Employee Info & Live Circular Preview -->
+                    <div class="edit-fields-panel">
+                        <!-- Live Preview Card -->
+                        <div class="live-preview-chip"
+                            style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; margin-bottom: 12px;">
+                            <div class="crop-circle-preview-box"
+                                style="width: 42px; height: 42px; border-radius: 50%; overflow: hidden; border: 2px solid #00e5ff; flex-shrink: 0;">
+                                <canvas id="editCropPreviewCanvas" width="42" height="42"></canvas>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.72rem; color: #94a3b8;">ตัวอย่างแสดงผล Avatar ในระบบ:</div>
+                                <div style="font-size: 0.84rem; font-weight: 500; color: #ffffff;"
+                                    id="editPreviewNameDisplay">-</div>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-bottom: 10px;">
+                            <div class="form-group">
+                                <label for="editEmpIdInput">EmployeeID *</label>
+                                <input type="text" id="editEmpIdInput" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmpNameInput">EmpName (ชื่อ - นามสกุล) *</label>
+                                <input type="text" id="editEmpNameInput" class="form-input" required>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                            <div class="form-group">
+                                <label for="editEmpBranchInput">สาขา (emp_branch)</label>
+                                <input type="text" id="editEmpBranchInput" class="form-input" placeholder="ระบุสาขา">
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmpZoneInput">เขต (emp_zone)</label>
+                                <input type="text" id="editEmpZoneInput" class="form-input" placeholder="ระบุเขต">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                            <div class="form-group">
+                                <label for="editGroupInput">Group (emp_rh) *</label>
+                                <input type="text" id="editGroupInput" class="form-input"
+                                    placeholder="เช่น RH1, RH2, RH3" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmpRewardSelect">emp_reward (ระดับรางวัล)</label>
+                                <select id="editEmpRewardSelect" class="form-select">
+                                    <option value="">-- ไม่ระบุ --</option>
+                                    <option value="Grand Ambassador">Grand Ambassador</option>
+                                    <option value="Ambassador">Ambassador</option>
+                                    <option value="Diamond">Diamond</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+                            <div class="form-group">
+                                <label for="editMemberStatusSelect">สถานะ Member</label>
+                                <select id="editMemberStatusSelect" class="form-select">
+                                    <option value="Member">Member</option>
+                                    <option value="Guest">Guest</option>
+                                    <option value="">(ค่าว่าง)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editRegisteredStatusSelect">สถานะการลงทะเบียน</label>
+                                <select id="editRegisteredStatusSelect" class="form-select">
+                                    <option value="yes">ลงทะเบียนแล้ว ✅</option>
+                                    <option value="no">ยังไม่ลงทะเบียน ✕</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmpTableInput">ที่นั่ง / โต๊ะ (Table)</label>
+                                <input type="text" id="editEmpTableInput" class="form-input"
+                                    list="editEmpTableDatalist" placeholder="พิมพ์หรือเลือกโต๊ะ" autocomplete="off">
+                                <datalist id="editEmpTableDatalist"></datalist>
+                            </div>
+                        </div>
+
+                        <div class="edit-save-box"
+                            style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; justify-content: flex-end; gap: 10px;">
+                            <button type="button" class="btn-secondary" id="cancelEditModalBtn">ยกเลิก</button>
+                            <button type="submit" class="btn-primary" id="saveEditModalBtn">💾 บันทึกการแก้ไข</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         LIGHTBOX 5: BULK IMPORT MODAL (CSV / Text Paste)
+         ======================================================== -->
+    <div class="modal-overlay" id="importModal" style="display: none;">
+        <div class="admin-card modal-card-box">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">นำเข้ารายชื่อแบบข้อความ (Text / CSV)</h3>
+                <button type="button" class="btn-modal-close" id="importCloseBtn">✕</button>
+            </div>
+            <p class="modal-instruction-text">
+                วางรายชื่อในรูปแบบ <code>EmployeeID, EmpName, Group</code> (1 บรรทัดต่อ 1 คน) สามารถคัดลอกจาก Excel
+                มาวางได้โดยตรง:
+            </p>
+            <textarea id="importTextarea" class="form-input modal-textarea" rows="8"
+                placeholder="14065, จีรวรรณ์ ประจงมูล, Team A&#10;20699, ณัฏฐา รัตนจรัสกุล, Team A&#10;49965, สุพิชญา เอกจริยกร, Team B"></textarea>
+            <div class="modal-actions-bar">
+                <button type="button" class="btn-secondary" id="importCancelBtn">ยกเลิก</button>
+                <button type="button" class="btn-primary" id="importSubmitBtn">บันทึกลงตาราง oneretail_member</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input for Direct Row Photo Upload -->
+    <input type="file" id="tablePhotoInput" accept="image/*" style="display: none;">
+
+    <!-- ========================================================
+         LIGHTBOX: RESET REGISTRATION CONFIRMATION MODAL
+         ======================================================== -->
+    <div class="modal-overlay" id="resetRegModal" style="display: none;">
+        <div class="admin-card modal-card-box warning-box" style="max-width: 480px;">
+            <div class="admin-card-header">
+                <div class="lightbox-header-title">
+                    <span class="lightbox-icon" style="color: #f59e0b;">🔄</span>
+                    <h3 class="admin-card-title">ยืนยันการ Reset การลงทะเบียนทั้งหมด</h3>
+                </div>
+                <button type="button" class="btn-modal-close" id="closeResetRegModalBtn">✕</button>
+            </div>
+            <div style="padding: 10px 0 16px;">
+                <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 12px;">
+                    คุณต้องการรีเซ็ตสถานะการลงทะเบียนของพนักงานทั้งหมดในตาราง <code
+                        class="table-name-badge">oneretail_member</code> (<span id="resetRegModalCount"
+                        class="warning-count-highlight">0</span> ท่าน) ใช่หรือไม่?
+                </p>
+                <div class="warning-banner"
+                    style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 12px; font-size: 0.82rem; color: #fde68a;">
+                    ⚠️ เมื่อรีเซ็ตแล้ว:
+                    <ul style="margin: 6px 0 0 18px; padding: 0;">
+                        <li>สถานะการลงทะเบียนของทุกคนจะเปลี่ยนเป็น <strong>"ยังไม่ลงทะเบียน"</strong></li>
+                        <li>ข้อมูลวันและเวลาลงทะเบียนจะถูกล้างออกทั้งหมด</li>
+                        <li>ข้อมูลรหัสพนักงาน ชื่อ และสังกัดยังคงอยู่เหมือนเดิม</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-actions-right"
+                style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 14px;">
+                <button type="button" class="btn-secondary" id="cancelResetRegModalBtn">ยกเลิก</button>
+                <button type="button" class="btn-primary" id="confirmResetRegBtn"
+                    style="background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fbbf24; color: #000; font-weight: 600;">
+                    🔄 ยืนยัน Reset การลงทะเบียน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         LIGHTBOX: REGISTRATION QR CODE MODAL
+         ======================================================== -->
+    <div class="modal-overlay" id="registrationQrModal" style="display: none;">
+        <div class="admin-card modal-card-box qr-modal-lightbox"
+            style="width: 65vw; max-width: 65vw; text-align: center;">
+            <div class="admin-card-header">
+                <div class="lightbox-header-title">
+                    <span class="lightbox-icon">📱</span>
+                    <h3 class="admin-card-title">QR Code ลงทะเบียน & โหวตทีมชนะ</h3>
+                </div>
+                <button type="button" class="btn-modal-close" id="closeRegQrModalBtn">✕</button>
+            </div>
+
+            <div class="qr-modal-body" style="padding: 24px 20px 20px; text-align: center;">
+                <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6;">
+                    สแกน QR Code ด้วยกล้องสมาร์ทโฟน เพื่อเข้าสู่หน้าลงทะเบียนเข้าร่วมกิจกรรม และโหวตทายผลทีมที่จะชนะ
+                </p>
+
+                <!-- High-Res QR Code Display Box -->
+                <div class="qr-display-box" id="qrDisplayBox"
+                    style="background: #ffffff; padding: 22px; border-radius: 20px; display: inline-block; box-shadow: 0 8px 30px rgba(0,0,0,0.35); margin-bottom: 22px;">
+                    <div id="qrCodeGraphicContainer" class="qr-graphic-container">
+                        <img id="regQrCodeImg" src="" alt="QR Code ลงทะเบียน"
+                            style="width: 280px; height: 280px; display: block; margin: 0 auto; border-radius: 12px;">
+                    </div>
+                </div>
+
+                <!-- ปิดหน้าต่าง Button -->
+                <div class="qr-modal-footer" style="display: flex; justify-content: center; margin-top: 10px;">
+                    <button type="button" class="btn-secondary" id="btnCloseQrModalAction"
+                        style="min-width: 160px; padding: 10px 28px; font-size: 0.95rem; font-weight: 500; border-radius: 10px;">
+                        ✕ ปิดหน้าต่าง
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         SYSTEM ALERT LIGHTBOX MODAL (REPLACES BROWSER ALERT)
+         ======================================================== -->
+    <div class="modal-overlay" id="adminAlertModal" style="display: none; z-index: 100010;">
+        <div class="modal-dialog admin-alert-modal-card">
+            <div class="modal-header-bar" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: rgba(15, 23, 42, 0.95); border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                <div class="modal-title-wrap" style="display: flex; align-items: center; gap: 10px;">
+                    <span class="modal-warn-badge" id="adminAlertModalIcon" style="font-size: 1.3rem;">⚠️</span>
+                    <h3 class="modal-title-text" id="adminAlertModalTitle" style="font-size: 1.15rem; font-weight: 700; color: #ffffff; margin: 0;">แจ้งเตือนระบบ</h3>
+                </div>
+                <button type="button" class="btn-modal-close" id="closeAdminAlertModalBtn" title="ปิดหน้าต่าง">✕</button>
+            </div>
+            <div class="modal-body-content" style="padding: 24px 22px;">
+                <div class="admin-alert-message-box">
+                    <div class="admin-alert-icon-large" id="adminAlertModalIconLarge">⚠️</div>
+                    <div class="admin-alert-text" id="adminAlertModalMessage">
+                        <!-- Message text -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions-footer admin-alert-actions-footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn-secondary" id="btnCancelAdminAlertModal" style="display: none; padding: 10px 20px; border-radius: 10px;">
+                    <span>ยกเลิก</span>
+                </button>
+                <button type="button" class="btn-primary btn-confirm-admin-alert" id="btnConfirmAdminAlertModal">
+                    <span id="adminAlertConfirmText">ตกลง</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts: SheetJS first, then Firebase, state, audio, and admin controller -->
+    <script src="js/xlsx.full.min.js"></script>
+    <!-- Seating Map 90%x90% Lightbox Modal -->
+    <div id="seatingMapLightboxModal" class="seating-map-lightbox-backdrop" style="display: none;">
+        <div class="seating-map-lightbox-card">
+            <div class="seating-map-lightbox-header">
+                <h3 style="margin: 0; font-size: 1.05rem; color: #f8fafc;">🗺️ ผังที่นั่งรวม ONE Retail Club 2026</h3>
+                <button type="button" class="btn-secondary btn-sm" id="btnCloseSeatingMapModal"
+                    style="padding: 5px 14px;">✕ ปิดหน้าต่าง</button>
+            </div>
+            <div class="seating-map-lightbox-body">
+                <img src="images/map.jpeg" alt="ผังที่นั่งรวม ONE Retail Club 2026" class="seating-map-lightbox-img">
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <script src="js/firebase-storage.js"></script>
+    <script src="js/firebase-sync.js?v=20261226e"></script>
+    <script src="js/state.js?v=20261226e"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/admin.js?v=20261226e"></script>
+</body>
+
+</html>
